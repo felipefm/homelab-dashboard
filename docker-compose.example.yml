@@ -1,0 +1,42 @@
+# Copie para docker-compose.yml e ajuste os caminhos/portas ao seu ambiente.
+services:
+  homelab-dashboard:
+    build:
+      context: .
+    container_name: homelab-dashboard
+    restart: unless-stopped
+    ports:
+      - "${EXTERNAL_PORT:-8090}:${PORT:-3000}"
+    volumes:
+      - ./config:/app/config
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    environment:
+      - TZ=${TZ:-America/Sao_Paulo}
+      - PORT=${PORT:-3000}
+      - CONFIG_PATH=${CONFIG_PATH:-/app/config/shortcuts.json}
+      - SCAN_INTERVAL_MINUTES=${SCAN_INTERVAL_MINUTES:-0}
+      - DOCKER_SOCKET_PATH=${DOCKER_SOCKET_PATH:-/var/run/docker.sock}
+
+  # -----------------------------------------------------------------
+  # OPCIONAL — docker-socket-proxy: mais seguro que expor o socket
+  # direto, pois restringe a API do Docker aos endpoints de leitura
+  # necessários para listar containers.
+  #
+  # Para ativar:
+  #   1. Descomente o serviço abaixo.
+  #   2. No serviço homelab-dashboard, remova o bind do
+  #      "/var/run/docker.sock:/var/run/docker.sock:ro" em volumes.
+  #   3. Defina DOCKER_SOCKET_PATH=tcp://docker-socket-proxy:2375 no .env.
+  # -----------------------------------------------------------------
+  # docker-socket-proxy:
+  #   image: tecnativa/docker-socket-proxy
+  #   container_name: homelab-dashboard-socket-proxy
+  #   restart: unless-stopped
+  #   environment:
+  #     - CONTAINERS=1
+  #     - PING=1
+  #     - EVENTS=0
+  #     - INFO=0
+  #     - POST=0
+  #   volumes:
+  #     - /var/run/docker.sock:/var/run/docker.sock:ro

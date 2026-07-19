@@ -1,0 +1,31 @@
+{
+  "shortcuts": [
+    {
+      "id": "example-plex",
+      "name": "Plex",
+      "url": "http://192.168.0.11:32400/web",
+      "category": "Mídia",
+      "color": "#e5a00d",
+      "icon": { "type": "simple-icons", "value": "plex" },
+      "order": 0
+    },
+    {
+      "id": "example-jellyfin",
+      "name": "Jellyfin",
+      "url": "http://192.168.0.11:8096",
+      "category": "Mídia",
+      "color": "#00a4dc",
+      "icon": { "type": "simple-icons", "value": "jellyfin" },
+      "order": 1
+    },
+    {
+      "id": "example-github",
+      "name": "GitHub",
+      "url": "https://github.com",
+      "category": "Utilidades",
+      "color": null,
+      "icon": { "type": "simple-icons", "value": "github" },
+      "order": 0
+    }
+  ]
+}

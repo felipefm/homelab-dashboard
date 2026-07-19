@@ -1,0 +1,14 @@
+node_modules/
+npm-debug.log*
+
+# specs de infraestrutura e briefings locais — não fazem parte do repo público
+/Infraestrutura/
+/files/
+
+.env
+
+config/shortcuts.json
+config/icons/
+
+*.log
+.DS_Store
