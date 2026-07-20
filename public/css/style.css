@@ -151,6 +151,10 @@ main { padding: 1.5rem 2rem 3rem; max-width: 1200px; margin: 0 auto; }
   overflow-y: auto;
 }
 
+.modal[hidden] {
+  display: none;
+}
+
 .modal-content {
   background: var(--surface);
   border: 1px solid var(--border);
