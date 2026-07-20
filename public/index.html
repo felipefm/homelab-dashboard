@@ -82,6 +82,24 @@
       <hr>
 
       <div id="manage-list"></div>
+
+      <hr>
+
+      <div id="backup-section">
+        <h3>Backup e restauração</h3>
+        <div class="form-actions">
+          <button type="button" class="btn" id="btn-export-backup">⬇ Exportar backup (JSON)</button>
+          <label class="btn btn-ghost btn-file">
+            ⬆ Importar backup
+            <input type="file" id="field-restore-file" accept="application/json,.json" hidden>
+          </label>
+        </div>
+        <p class="muted">
+          O backup contém nome, URL, categoria, cor e ordem dos atalhos. Ícones enviados por upload
+          (arquivo) não são incluídos e devem ser reenviados manualmente após restaurar.
+          Restaurar um backup substitui todos os atalhos atuais.
+        </p>
+      </div>
     </div>
   </div>
 

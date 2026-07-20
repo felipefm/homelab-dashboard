@@ -108,6 +108,45 @@ async function reorderShortcut(id, direction) {
   return listShortcuts();
 }
 
+async function reorderCategory(category, orderedIds) {
+  const store = await readStore();
+  const siblings = store.shortcuts.filter((s) => s.category === category);
+  const byId = new Map(siblings.map((s) => [s.id, s]));
+
+  orderedIds.forEach((id, index) => {
+    const shortcut = byId.get(id);
+    if (shortcut) shortcut.order = index;
+  });
+
+  await writeStore(store);
+  return listShortcuts();
+}
+
+async function exportStore() {
+  return readStore();
+}
+
+async function importStore(data) {
+  if (!data || !Array.isArray(data.shortcuts)) {
+    throw new Error('Formato de backup inválido: esperado objeto com "shortcuts" (array).');
+  }
+
+  const shortcuts = data.shortcuts
+    .map((s, idx) => ({
+      id: s.id || crypto.randomUUID(),
+      name: String(s.name || '').trim(),
+      url: String(s.url || '').trim(),
+      category: String(s.category || '').trim() || 'Geral',
+      color: s.color || null,
+      icon: s.icon && s.icon.type ? s.icon : { type: 'none', value: '' },
+      order: Number.isFinite(s.order) ? s.order : idx,
+    }))
+    .filter((s) => s.name && s.url);
+
+  await writeStore({ shortcuts });
+  return shortcuts;
+}
+
 module.exports = {
   CONFIG_PATH,
   listShortcuts,
@@ -115,4 +154,7 @@ module.exports = {
   updateShortcut,
   deleteShortcut,
   reorderShortcut,
+  reorderCategory,
+  exportStore,
+  importStore,
 };

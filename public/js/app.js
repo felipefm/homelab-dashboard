@@ -78,6 +78,8 @@ function renderShortcuts(shortcuts) {
       card.href = s.url;
       card.target = '_blank';
       card.rel = 'noopener noreferrer';
+      card.draggable = true;
+      card.dataset.id = s.id;
       if (s.color) card.style.borderColor = s.color;
 
       const url = iconUrl(s.icon, s.color);
@@ -95,12 +97,84 @@ function renderShortcuts(shortcuts) {
       label.textContent = s.name;
       card.appendChild(label);
 
+      attachCardDrag(card);
       grid.appendChild(card);
     }
 
+    attachGridDrop(grid, category);
     group.appendChild(grid);
     shortcutsGroupsEl.appendChild(group);
   }
+}
+
+// ---- Drag and drop de cards ----
+
+function attachCardDrag(card) {
+  card.addEventListener('dragstart', () => {
+    card.classList.add('dragging');
+  });
+  card.addEventListener('dragend', () => {
+    card.classList.remove('dragging');
+  });
+  card.addEventListener('click', (e) => {
+    if (card.dataset.justDragged) {
+      e.preventDefault();
+      delete card.dataset.justDragged;
+    }
+  });
+}
+
+function attachGridDrop(grid, category) {
+  grid.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    const dragging = grid.querySelector('.dragging');
+    if (!dragging) return;
+    const afterEl = cardAfterPoint(grid, e.clientX, e.clientY);
+    if (afterEl == null) {
+      grid.appendChild(dragging);
+    } else if (afterEl !== dragging) {
+      grid.insertBefore(dragging, afterEl);
+    }
+  });
+
+  grid.addEventListener('drop', async (e) => {
+    e.preventDefault();
+    const dragging = grid.querySelector('.dragging');
+    if (dragging) dragging.dataset.justDragged = '1';
+    const orderedIds = [...grid.querySelectorAll('.shortcut-card')].map((c) => c.dataset.id);
+    try {
+      await api('/api/shortcuts/reorder-batch', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ category, orderedIds }),
+      });
+    } catch (err) {
+      console.error(err);
+      loadShortcuts();
+    }
+  });
+}
+
+function cardAfterPoint(grid, x, y) {
+  const cards = [...grid.querySelectorAll('.shortcut-card:not(.dragging)')];
+  if (cards.length === 0) return null;
+
+  let nearest = null;
+  let nearestDist = Infinity;
+  for (const card of cards) {
+    const box = card.getBoundingClientRect();
+    const cx = box.left + box.width / 2;
+    const cy = box.top + box.height / 2;
+    const dist = (x - cx) ** 2 + (y - cy) ** 2;
+    if (dist < nearestDist) {
+      nearestDist = dist;
+      nearest = card;
+    }
+  }
+
+  const box = nearest.getBoundingClientRect();
+  const isAfter = x > box.left + box.width / 2;
+  return isAfter ? nearest.nextElementSibling : nearest;
 }
 
 function fallbackIcon(shortcut) {
@@ -249,6 +323,57 @@ form.addEventListener('submit', async (e) => {
   } catch (err) {
     formError.textContent = err.message;
     formError.hidden = false;
+  }
+});
+
+// ---- Backup / Restore ----
+
+document.getElementById('btn-export-backup').addEventListener('click', async () => {
+  try {
+    const res = await fetch('/api/shortcuts/backup');
+    if (!res.ok) throw new Error(`Erro ${res.status}`);
+    const blob = await res.blob();
+
+    const disposition = res.headers.get('Content-Disposition') || '';
+    const match = disposition.match(/filename="?([^"]+)"?/);
+    const filename = match ? match[1] : 'homelab-dashboard-backup.json';
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  } catch (err) {
+    alert(`Erro ao exportar backup: ${err.message}`);
+  }
+});
+
+document.getElementById('field-restore-file').addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  if (!confirm('Restaurar este backup vai substituir todos os atalhos atuais. Deseja continuar?')) {
+    e.target.value = '';
+    return;
+  }
+
+  try {
+    const text = await file.text();
+    const data = JSON.parse(text);
+    await api('/api/shortcuts/restore', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    });
+    loadShortcuts();
+    alert('Backup restaurado com sucesso.');
+  } catch (err) {
+    alert(`Erro ao restaurar backup: ${err.message}`);
+  } finally {
+    e.target.value = '';
   }
 });
 

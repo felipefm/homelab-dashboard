@@ -61,6 +61,32 @@ router.post('/:id/reorder', async (req, res) => {
   res.json({ shortcuts });
 });
 
+router.post('/reorder-batch', async (req, res) => {
+  const { category, orderedIds } = req.body;
+  if (!category || !Array.isArray(orderedIds)) {
+    return res.status(400).json({ error: 'category e orderedIds (array) são obrigatórios.' });
+  }
+  const shortcuts = await store.reorderCategory(category, orderedIds);
+  res.json({ shortcuts });
+});
+
+router.get('/backup', async (req, res) => {
+  const data = await store.exportStore();
+  const filename = `homelab-dashboard-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  res.setHeader('Content-Type', 'application/json');
+  res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+  res.send(JSON.stringify(data, null, 2));
+});
+
+router.post('/restore', async (req, res) => {
+  try {
+    const shortcuts = await store.importStore(req.body);
+    res.json({ shortcuts });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
 router.post('/icon', upload.single('icon'), (req, res) => {
   if (!req.file) {
     return res.status(400).json({ error: 'Arquivo inválido ou não enviado (png, jpg, jpeg, svg, webp, gif — até 2MB).' });
