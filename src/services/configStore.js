@@ -10,6 +10,13 @@ function emptyStore() {
   return { shortcuts: [] };
 }
 
+function toPort(value) {
+  const num = Number(value);
+  return value !== undefined && value !== null && value !== '' && Number.isInteger(num) && num > 0 && num <= 65535
+    ? num
+    : null;
+}
+
 async function ensureFile() {
   try {
     await fsp.access(CONFIG_PATH);
@@ -53,6 +60,7 @@ async function createShortcut(input) {
     category,
     color: input.color || null,
     icon: input.icon && input.icon.type ? input.icon : { type: 'none', value: '' },
+    port: toPort(input.port),
     order: maxOrder + 1,
   };
 
@@ -74,6 +82,7 @@ async function updateShortcut(id, input) {
     category: input.category?.trim() || current.category,
     color: input.color !== undefined ? input.color : current.color,
     icon: input.icon && input.icon.type ? input.icon : current.icon,
+    port: input.port !== undefined ? toPort(input.port) : current.port,
   };
 
   await writeStore(store);
@@ -139,6 +148,7 @@ async function importStore(data) {
       category: String(s.category || '').trim() || 'Geral',
       color: s.color || null,
       icon: s.icon && s.icon.type ? s.icon : { type: 'none', value: '' },
+      port: toPort(s.port),
       order: Number.isFinite(s.order) ? s.order : idx,
     }))
     .filter((s) => s.name && s.url);

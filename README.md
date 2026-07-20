@@ -13,11 +13,11 @@ Não há masmorras escondidas neste código. Nenhuma varredura oculta, nenhuma a
 
 ## O que este farol enxerga
 
-**🔗 Atalhos** — cartões clicáveis para qualquer serviço do seu reino, interno ou externo. Nome, URL, ícone (upload próprio, link direto, ou o acervo de [Simple Icons](https://simpleicons.org)), categoria e cor. Tudo editável pela própria interface — sem precisar abrir o pergaminho JSON manualmente.
+**🔗 Atalhos** — cartões clicáveis para qualquer serviço do seu reino, interno ou externo. Nome, URL, ícone (upload próprio, link direto, ou o acervo de [Simple Icons](https://simpleicons.org)), categoria e cor. Tudo editável pela própria interface — sem precisar abrir o pergaminho JSON manualmente. E, se a ordem não agradar, basta arrastar o cartão para o lugar certo, direto na tela principal.
 
-**🐳 Mapa de contêineres** — uma consulta direta à API do Docker (via `dockerode`), revelando nome, imagem e portas publicadas de cada contêiner ativo. Atualiza sozinho ao abrir a página, em intervalos que você define, ou a qualquer momento com um botão. Nada de nmap, nada de varredura de rede — o Docker já sabe o que expõe, e é só isso que perguntamos a ele.
+**🐳 Mapa de contêineres** — uma consulta direta à API do Docker (via `dockerode`), revelando nome, imagem e portas publicadas de cada contêiner ativo. Atualiza sozinho ao abrir a página, em intervalos que você define, ou a qualquer momento com um botão. Nada de nmap, nada de varredura de rede — o Docker já sabe o que expõe, e é só isso que perguntamos a ele. Para os poucos súditos que vivem em `network_mode: host` (o Plex é o caso clássico) e por isso não aparecem com porta nenhuma para o Docker, basta informar a porta manualmente no atalho correspondente — casado por nome, sem espiar processos do host.
 
-**📜 A fonte da verdade** — tudo vive em um único `shortcuts.json`, em disco, fora do contêiner. Apague o contêiner, reconstrua-o, mova-o de servidor: o mapa permanece.
+**📜 A fonte da verdade** — tudo vive em um único `shortcuts.json`, em disco, fora do contêiner. Apague o contêiner, reconstrua-o, mova-o de servidor: o mapa permanece. E, pela própria interface, você pode exportar esse pergaminho para um arquivo (backup) ou importar um existente para restaurá-lo — sem precisar tocar no disco do servidor.
 
 ---
 

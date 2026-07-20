@@ -13,6 +13,7 @@ const fieldName = document.getElementById('field-name');
 const fieldCategory = document.getElementById('field-category');
 const fieldUrl = document.getElementById('field-url');
 const fieldColor = document.getElementById('field-color');
+const fieldPort = document.getElementById('field-port');
 const fieldIconType = document.getElementById('field-icon-type');
 const fieldIconValue = document.getElementById('field-icon-value');
 const fieldIconUpload = document.getElementById('field-icon-upload');
@@ -254,6 +255,7 @@ function fillForm(shortcut) {
   fieldCategory.value = shortcut.category;
   fieldUrl.value = shortcut.url;
   fieldColor.value = shortcut.color || '#3b82f6';
+  fieldPort.value = shortcut.port || '';
   fieldIconType.value = shortcut.icon?.type || 'none';
   fieldIconValue.value = shortcut.icon?.type === 'upload' ? '' : (shortcut.icon?.value || '');
   updateIconFieldVisibility();
@@ -301,6 +303,7 @@ form.addEventListener('submit', async (e) => {
       url: fieldUrl.value.trim(),
       category: fieldCategory.value.trim(),
       color: fieldColor.value,
+      port: fieldPort.value ? Number(fieldPort.value) : null,
     };
     if (icon) payload.icon = icon;
 
@@ -402,9 +405,14 @@ function renderContainers(containers) {
     const card = document.createElement('div');
     card.className = 'container-card';
 
-    const ports = c.ports.length
-      ? c.ports.map((p) => `<span>${p.publicPort}→${p.privatePort}/${p.type}</span>`).join('')
-      : '<span class="muted">sem portas publicadas</span>';
+    let ports;
+    if (c.ports.length) {
+      ports = c.ports.map((p) => `<span>${p.publicPort}→${p.privatePort}/${p.type}</span>`).join('');
+    } else if (c.hostNetworkPort) {
+      ports = `<span>rede host · porta ${c.hostNetworkPort} (manual)</span>`;
+    } else {
+      ports = '<span class="muted">sem portas publicadas</span>';
+    }
 
     card.innerHTML = `<div class="name">${escapeHtml(c.name)}</div>
       <div class="image">${escapeHtml(c.image)}</div>

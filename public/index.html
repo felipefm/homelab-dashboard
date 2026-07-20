@@ -57,6 +57,16 @@
           </label>
         </div>
         <div class="form-row">
+          <label>Porta (network_mode: host)
+            <input type="number" id="field-port" min="1" max="65535" placeholder="ex: 32400 (Plex)">
+          </label>
+        </div>
+        <p class="muted field-hint">
+          Preencha somente se o container Docker deste serviço roda em <code>network_mode: host</code>
+          (ex.: Plex) — nesses casos o Docker não informa a porta publicada, e este valor é usado
+          no mapa de containers no lugar dela.
+        </p>
+        <div class="form-row">
           <label>Ícone
             <select id="field-icon-type">
               <option value="none">Sem ícone</option>

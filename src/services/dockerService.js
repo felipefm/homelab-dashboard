@@ -36,6 +36,7 @@ async function listContainers() {
       state: c.State,
       status: c.Status,
       ports: formatPorts(c.Ports),
+      networkMode: c.HostConfig?.NetworkMode || null,
     }))
     .sort((a, b) => a.name.localeCompare(b.name));
 }
