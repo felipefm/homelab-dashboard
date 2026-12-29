@@ -10,17 +10,21 @@ services:
     volumes:
       - ./config:/app/config
       - /var/run/docker.sock:/var/run/docker.sock:ro
+      # Permite medir o disco do sistema do host (ver METRICS_DISKS).
+      - /etc/localtime:/etc/localtime:ro
     environment:
       - TZ=${TZ:-America/Sao_Paulo}
       - PORT=${PORT:-3000}
       - CONFIG_PATH=${CONFIG_PATH:-/app/config/shortcuts.json}
       - SCAN_INTERVAL_MINUTES=${SCAN_INTERVAL_MINUTES:-0}
       - DOCKER_SOCKET_PATH=${DOCKER_SOCKET_PATH:-/var/run/docker.sock}
+      - METRICS_DISKS=${METRICS_DISKS:-}
+      - ALLOWED_HOSTS=${ALLOWED_HOSTS:-}
 
   # -----------------------------------------------------------------
   # OPCIONAL — docker-socket-proxy: mais seguro que expor o socket
-  # direto, pois restringe a API do Docker aos endpoints de leitura
-  # necessários para listar containers.
+  # direto, pois restringe a API do Docker à leitura de containers e
+  # logs e ao botão Reiniciar (ALLOW_RESTARTS; remova para bloquear).
   #
   # Para ativar:
   #   1. Descomente o serviço abaixo.
@@ -36,7 +40,8 @@ services:
   #     - CONTAINERS=1
   #     - PING=1
   #     - EVENTS=0
-  #     - INFO=0
+  #     - INFO=1
   #     - POST=0
+  #     - ALLOW_RESTARTS=1
   #   volumes:
   #     - /var/run/docker.sock:/var/run/docker.sock:ro
