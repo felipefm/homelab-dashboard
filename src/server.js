@@ -3,6 +3,8 @@ const path = require('path');
 const store = require('./services/configStore');
 const shortcutsRouter = require('./routes/shortcuts');
 const dockerRouter = require('./routes/docker');
+const metricsRouter = require('./routes/metrics');
+const diskHistory = require('./services/diskHistory');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -21,7 +23,10 @@ app.get('/api/settings', (req, res) => {
 });
 
 app.use('/api/shortcuts', shortcutsRouter);
+app.use('/api/metrics', metricsRouter);
 app.use('/api', dockerRouter);
+
+diskHistory.start();
 
 app.listen(PORT, () => {
   console.log(`homelab-dashboard ouvindo na porta ${PORT}`);
