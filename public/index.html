@@ -8,110 +8,83 @@
 <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-  <header class="topbar">
-    <h1>🏠 Homelab Dashboard</h1>
-    <div class="topbar-actions">
-      <button id="btn-refresh-containers" class="btn btn-ghost">↻ Atualizar agora</button>
-      <button id="btn-open-settings" class="btn btn-primary">⚙ Gerenciar atalhos</button>
-    </div>
-  </header>
+  <div class="wrap">
+    <header class="topbar">
+      <h1>Homelab</h1>
+      <nav aria-label="Telas">
+        <button type="button" data-view="servicos" aria-pressed="true">Serviços</button>
+        <button type="button" data-view="sistema" aria-pressed="false">Sistema</button>
+        <button type="button" data-view="familia" aria-pressed="false">Família</button>
+      </nav>
+      <input id="search" type="search" placeholder="Buscar serviço ou porta ( / )" aria-label="Buscar serviço ou porta">
+      <button id="btn-open-settings" type="button" class="btn">Gerenciar</button>
+      <button type="button" class="btn btn-primary" data-act="new">Adicionar link</button>
+    </header>
 
-  <main>
-    <section id="shortcuts-section">
-      <div id="shortcuts-groups"></div>
-      <p id="shortcuts-empty" class="empty-state" hidden>
-        Nenhum atalho cadastrado ainda. Clique em "Gerenciar atalhos" para adicionar o primeiro.
-      </p>
-    </section>
+    <main>
+      <section id="view-servicos">
+        <div id="metrics-slot-servicos"><div id="metrics" class="metrics" hidden></div></div>
+        <div class="summary">
+          <p id="containers-status" role="status">Consultando o Docker…</p>
+          <button id="btn-refresh-containers" type="button" class="btn">Atualizar agora</button>
+        </div>
+        <div id="alerts" class="alerts" aria-live="polite" hidden></div>
+        <div id="news" class="alerts alert" hidden></div>
+        <div id="shortcuts-groups" class="groups"></div>
+        <p id="shortcuts-empty" class="empty-state" hidden></p>
+        <ul id="legend" class="legend" aria-label="O que significam os ícones"></ul>
+        <details id="containers-section">
+          <summary>Todos os containers <span id="containers-count" class="muted"></span></summary>
+          <div id="containers-list" class="containers-grid"></div>
+        </details>
+      </section>
 
-    <section id="containers-section">
-      <h2>Containers Docker</h2>
-      <p id="containers-status" class="muted"></p>
-      <div id="containers-list" class="containers-grid"></div>
-    </section>
-  </main>
+      <section id="view-sistema" hidden>
+        <div id="metrics-slot-sistema"></div>
+        <p id="metrics-error" class="empty-state" hidden>Não foi possível ler as métricas do servidor.</p>
+        <div class="system">
+          <section class="card"><h2>Uso dos discos</h2><div id="disk-history"></div></section>
+          <section class="card"><h2>Memória por serviço</h2><div id="memory-bars"><p class="muted">Consultando o Docker…</p></div></section>
+          <section class="card"><h2>Máquina</h2><dl id="machine"></dl></section>
+        </div>
+      </section>
 
-  <div id="settings-modal" class="modal" hidden>
-    <div class="modal-content">
+      <section id="view-familia" hidden>
+        <div id="family-tiles" class="tiles family"></div>
+        <p id="family-empty" class="empty-state" hidden>
+          Nenhum card aqui ainda. Ao editar um card, marque "Mostrar na tela Família".
+        </p>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="details" class="drawer" aria-labelledby="details-title"></dialog>
+
+  <dialog id="settings-modal" class="modal" aria-labelledby="settings-title">
       <div class="modal-header">
-        <h2>Gerenciar atalhos</h2>
-        <button id="btn-close-settings" class="btn btn-ghost" aria-label="Fechar">✕</button>
+        <h2 id="settings-title">Gerenciar atalhos</h2>
+        <button id="btn-close-settings" type="button" class="btn">Fechar</button>
       </div>
 
-      <form id="shortcut-form">
-        <input type="hidden" id="shortcut-id">
-        <div class="form-row">
-          <label>Nome
-            <input type="text" id="field-name" required placeholder="Plex">
-          </label>
-          <label>Categoria
-            <input type="text" id="field-category" placeholder="Geral">
-          </label>
-        </div>
-        <div class="form-row">
-          <label>URL
-            <input type="url" id="field-url" required placeholder="http://192.168.0.11:32400">
-          </label>
-          <label>Cor
-            <input type="color" id="field-color" value="#3b82f6">
-          </label>
-        </div>
-        <div class="form-row">
-          <label>Porta (network_mode: host)
-            <input type="number" id="field-port" min="1" max="65535" placeholder="ex: 32400 (Plex)">
-          </label>
-        </div>
-        <p class="muted field-hint">
-          Preencha somente se o container Docker deste serviço roda em <code>network_mode: host</code>
-          (ex.: Plex) — nesses casos o Docker não informa a porta publicada, e este valor é usado
-          no mapa de containers no lugar dela.
-        </p>
-        <div class="form-row">
-          <label>Ícone
-            <select id="field-icon-type">
-              <option value="none">Sem ícone</option>
-              <option value="url">URL de imagem</option>
-              <option value="simple-icons">Simple Icons (slug)</option>
-              <option value="upload">Upload de arquivo</option>
-            </select>
-          </label>
-          <label id="icon-value-wrap">Valor do ícone
-            <input type="text" id="field-icon-value" placeholder="ex: plex  (ou https://...)">
-          </label>
-          <label id="icon-upload-wrap" hidden>Arquivo
-            <input type="file" id="field-icon-upload" accept="image/*">
-          </label>
-        </div>
-        <div class="form-actions">
-          <button type="submit" class="btn btn-primary" id="btn-save-shortcut">Salvar atalho</button>
-          <button type="button" class="btn btn-ghost" id="btn-clear-form">Limpar</button>
-        </div>
-        <p id="form-error" class="form-error" hidden></p>
-      </form>
-
-      <hr>
-
       <div id="manage-list"></div>
-
       <hr>
 
       <div id="backup-section">
         <h3>Backup e restauração</h3>
         <div class="form-actions">
-          <button type="button" class="btn" id="btn-export-backup">⬇ Exportar backup (JSON)</button>
-          <label class="btn btn-ghost btn-file">
-            ⬆ Importar backup
-            <input type="file" id="field-restore-file" accept="application/json,.json" hidden>
-          </label>
+          <button type="button" class="btn" id="btn-export-backup">Exportar backup (JSON)</button>
+          <button type="button" class="btn" id="btn-import-backup">Importar backup</button>
+          <input type="file" id="field-restore-file" accept="application/json,.json" hidden>
         </div>
         <p class="muted">
-          O backup contém nome, URL, categoria, cor e ordem dos atalhos. Ícones enviados por upload
+          O backup contém os atalhos, a ordem das categorias e os containers ocultos. Ícones enviados por upload
           (arquivo) não são incluídos e devem ser reenviados manualmente após restaurar.
           Restaurar um backup substitui todos os atalhos atuais.
         </p>
       </div>
-    </div>
-  </div>
+  </dialog>
+
+  <div id="toast" role="status" hidden></div>
 
   <script src="/js/app.js"></script>
 </body>

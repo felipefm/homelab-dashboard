@@ -27,7 +27,10 @@ const upload = multer({
 });
 
 router.get('/', async (req, res) => {
-  res.json({ shortcuts: await store.listShortcuts() });
+  res.json({
+    shortcuts: await store.listShortcuts(),
+    categoryOrder: await store.listCategoryOrder(),
+  });
 });
 
 router.post('/', async (req, res) => {
